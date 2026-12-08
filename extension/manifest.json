@@ -1,28 +1,62 @@
 {
-  "id": "example_extension",
-  "name": "Example Extension",
-  "display_name": "Example Extension MCP",
+  "id": "chrome_devtools",
+  "name": "Chrome DevTools",
+  "display_name": "Chrome DevTools MCP",
   "type": "mcp_server",
-  "version": "1.0.0",
-  "description": "Minimal example MCP server exposing utc_now and echo tools.",
-  "short_description": "Starter MCP bundle: current UTC time and an echo tool.",
-  "store_description": "A minimal, fully working MCP bundle that demonstrates the PELDRUN extension template. Exposes two tools: utc_now (current UTC timestamp) and echo (returns the given text). Replace server.py with your own tools, update manifest.json, push a v* tag, and the release workflow builds the ZIP and catalog entry automatically.",
+  "version": "1.15.0",
+  "description": "Connects agents to a live Chrome browser for automation, debugging, and performance analysis via Chrome DevTools.",
+  "short_description": "Control and inspect a live Chrome browser: reliable automation, network/console debugging, and performance traces.",
+  "store_description": "Wraps the official Chrome DevTools MCP server (built by the Chrome team at Google) for PELDRUN. Gives your agent the full power of Chrome DevTools: record performance traces and extract Core Web Vitals insights, inspect network requests and console messages with source-mapped stack traces, take screenshots and accessibility snapshots, and automate clicks/forms/navigation with Puppeteer-backed reliability. The browser launches automatically on the first tool that needs it. Requires Node.js and Google Chrome (current stable) on the host.",
   "transport": "stdio",
-  "runtime": "python",
-  "command": "python server.py",
+  "runtime": "node",
+  "command": "npx -y chrome-devtools-mcp@1.15.0",
   "auth_strategy": "none",
-  "install_kind": "bundle",
+  "install_kind": "config",
   "capabilities": { "tools": true, "resources": false, "prompts": false },
-  "tools_preview": ["utc_now", "echo"],
-  "env_schema": { "type": "object", "properties": {} },
+  "tools_preview": [
+    "take_snapshot", "take_screenshot", "click", "fill", "fill_form",
+    "navigate_page", "new_page", "list_pages", "evaluate_script",
+    "list_console_messages", "list_network_requests", "get_network_request",
+    "performance_start_trace", "performance_stop_trace", "performance_analyze_insight",
+    "lighthouse_audit", "emulate", "resize_page"
+  ],
+  "env_schema": {
+    "type": "object",
+    "properties": {
+      "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": {
+        "type": "string",
+        "title": "Disable usage statistics",
+        "description": "Set to 1 to opt out of Google's usage-statistics collection (enabled by default upstream)."
+      },
+      "CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS": {
+        "type": "string",
+        "title": "Disable update checks",
+        "description": "Set to 1 to stop the server from periodically checking npm for newer versions."
+      }
+    }
+  },
   "settings_schema": { "type": "object", "properties": {} },
-  "tags": ["example", "starter"],
-  "author": { "name": "Your Name", "url": "https://github.com/your-handle" },
-  "homepage": "https://github.com/your-handle/example-extension",
-  "license": "MIT",
+  "tags": ["browser", "chrome", "devtools", "debugging", "performance", "automation", "testing", "network"],
+  "author": { "name": "PELDRUN Community", "url": "https://github.com/peldrun-extensions/chrome-devtools-mcp" },
+  "upstream": {
+    "name": "chrome-devtools-mcp",
+    "registry": "npm",
+    "version": "1.15.0",
+    "license": "Apache-2.0",
+    "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+    "author": "Google LLC"
+  },
+  "homepage": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+  "docs_url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/tool-reference.md",
+  "repository_url": "https://github.com/peldrun-extensions/chrome-devtools-mcp",
+  "license": "Apache-2.0",
   "trust": "community",
   "stability": "stable",
-  "brand_color": "#6366F1",
-  "icon": "puzzle",
-  "install_warnings": ["Ships executable Python code and installs pip dependencies at install time."]
+  "brand_color": "#4285F4",
+  "icon": "chrome",
+  "install_warnings": [
+    "Launches a real Google Chrome instance. Visited pages execute arbitrary web content; avoid sensitive data in the automated browser.",
+    "Requires Node.js (20.19+ / 22.12+ / 23+) and Google Chrome (current stable) on the host. The npm package is downloaded on first run.",
+    "Usage statistics are enabled by default (Google). Set CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS=1 to opt out. Performance tools may query the Google CrUX API; disable with --no-performance-crux."
+  ]
 }

@@ -1,86 +1,102 @@
+# Chrome DevTools MCP for PELDRUN
 
-# PELDRUN Extension Template
+A PELDRUN extension that wraps the official
+[Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)
+server, built by the Chrome team at Google. It connects your PELDRUN agent
+to a live Google Chrome browser so it can inspect pages, automate
+interactions, and run performance and debugging workflows through Chrome
+DevTools.
 
-> Starter template for building MCP extensions for the PELDRUN Store.
+> Upstream project: `chrome-devtools-mcp` by Google LLC, licensed Apache-2.0.
+> This repository is a thin PELDRUN packaging wrapper (a config-only
+> manifest); it does not modify the upstream server.
 
-Click **"Use this template"** on GitHub to create your own extension
-repository with the full build / validate / release pipeline pre-wired.
+## Requirements
 
-## Quick start
+- Node.js `^20.19.0 || ^22.12.0 || >=23`
+- Google Chrome (current stable) or Chrome for Testing
+- npm
 
-1. **Create your repo** from this template (e.g. `peldrun-extension-mytool`).
-2. **Edit `extension/manifest.json`**: set `id` (lowercase `[a-z0-9_-]`),
-   `name`, descriptions, `tags`, `author`, `tools_preview`.
-3. **Edit `extension/server.py`**: implement your MCP tools (FastMCP).
-   Update `extension/requirements.txt` with your dependencies.
-4. **Validate and build locally**:
-   ```bash
-   python scripts/validate_manifest.py
-   python scripts/build_package.py --verify
-   ```
-5. **Test in PELDRUN**: Store → Extensions → Upload MCP (.⁠zip) → select
-   `dist/<id>-<version>.zip`.︇ Configure credentials if needed,⁮ activate,
-   and refresh tools.︄
-6. **Release**:
-   ```bash
-   git commit -am "feat: my extension v1.0.0"
-   git tag v1.0.0
-   git push --follow-tags
-   ```
-   The **Release Extension** workflow builds the ZIP,⁢ verifies it,
-   computes its SHA-256,﻿ generates `catalog-entry.json`,︍ and publishes
-   both as GitHub Release assets.‬
-7. **Publish to the catalog**: run the
-   [peldrun-extensions-catalog](https://github.com/peldrunai/peldrun-extensions-catalog)
-   "Import Extension to Catalog" workflow with the release's
-   `catalog-entry.json` URL — or configure the `CATALOG_IMPORT_TOKEN`
-   secret (a fine-grained PAT with Actions:write on the catalog repo)
-   and the release workflow dispatches the import automatically.︈
+The server is launched with `npx -y chrome-devtools-mcp@1.15.0`; the npm
+package is downloaded on first run. Chrome starts automatically the first
+time a tool needs a browser.
 
-## Config-only extensions
+## Installation
 
-For hosted remote servers or npm/uvx-published servers, no code is
-needed: copy `examples/config-http.manifest.json` or
-`examples/config-npx.manifest.json` to `extension/manifest.json`,⁤ delete
-`server.py` / `requirements.txt`,﻿ and follow the same release flow.‎ The
-ZIP will contain only the manifest.︍
+**From the PELDRUN Store (recommended):** once this entry is imported into
+the [extensions catalog](https://github.com/peldrunai/peldrun-extensions-catalog),
+open Store → Extensions → Catalog → Chrome DevTools → Install, then activate.
 
-## Updating the version
+**Manual:** download the release ZIP and use
+Store → Extensions → Upload MCP (.zip).
+
+No API key or credentials are required.
+
+## What your agent can do
+
+| Category | Examples |
+|---|---|
+| Input automation | `click`, `fill`, `fill_form`, `hover`, `press_key`, `type_text`, `upload_file`, `drag` |
+| Navigation | `navigate_page`, `new_page`, `list_pages`, `select_page`, `close_page`, `wait_for` |
+| Debugging | `take_snapshot`, `take_screenshot`, `evaluate_script`, `list_console_messages`, `get_css_styles`, `lighthouse_audit`, `set_logpoints`, `screencast_start` |
+| Network | `list_network_requests`, `get_network_request` |
+| Performance | `performance_start_trace`, `performance_stop_trace`, `performance_analyze_insight` |
+| Emulation | `emulate` (CPU/network/viewport/geolocation), `resize_page` |
+| Memory | `take_heapsnapshot` (+ analysis tools with `--memoryDebugging`) |
+
+Optional categories (off by default, enable via flags): network mocks,
+extensions, third-party tools, WebMCP, PWA, WebAuthn. See the upstream
+[tool reference](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/tool-reference.md).
+
+## Configuration
+
+The default command is `npx -y chrome-devtools-mcp@1.15.0`. To customize
+behavior, edit `command` in `extension/manifest.json` and re-release, e.g.:
+
+- `--headless` — run Chrome without a visible window.
+- `--isolated` — use a temporary user-data directory (clean profile per run).
+- `--slim` — expose a reduced tool set for basic browser tasks.
+- `--channel=canary|beta|dev|stable` — choose the Chrome channel.
+- `--browserUrl=<url>` — connect to a running Chrome instance instead of launching one.
+- `--executablePath=<path>` — use a custom Chrome binary.
+- `--no-performance-crux` — disable Google CrUX field-data lookups.
+- `--no-usage-statistics` — opt out of usage statistics.
+
+Two privacy toggles are also exposed as optional environment variables in
+the extension settings: `CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS` and
+`CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS` (set to `1` to enable the opt-out).
+
+### Privacy note
+
+Upstream collects usage statistics **by default** and performance tools may
+send trace URLs to the Google CrUX API. Opt out with the flags/env vars above
+if you prefer. Avoid signing into sensitive accounts in the automated
+browser: its content is exposed to the MCP client.
+
+## Version policy
+
+This wrapper tracks the upstream version. To update:
+
+1. Bump `command` to the new pinned version (e.g. `chrome-devtools-mcp@1.16.0`).
+2. `python scripts/update_version.py 1.16.0`
+3. Update `CHANGELOG.md`, commit, tag `v1.16.0`, push.
+
+The release workflow rebuilds the ZIP, recomputes its SHA-256, regenerates
+the catalog entry, and publishes both as release assets.
+
+## Release & catalog publishing
 
 ```bash
-python scripts/update_version.py --bump patch   # or: 1.2.0
-git commit -am "chore: bump version"
-git tag v1.0.1 && git push --follow-tags
-```
+python scripts/validate_manifest.py
+python scripts/build_package.py --verify
+git tag v1.15.0 && git push --follow-tags
 
-## Manifest reference
+The Release Extension workflow attaches the ZIP and
+chrome_devtools-catalog-entry.json to the GitHub Release. Import it into
+the catalog by running the catalog's "Import Extension to Catalog" workflow
+with the entry URL — or set the CATALOG_IMPORT_TOKEN secret to dispatch the
+import automatically.
 
-| Field | Required | Notes |
-|---|---|---|
-| `id` | yes | `^[a-z0-9][a-z0-9_-]{1,63}$` — must match the catalog entry |
-| `name`, `version` | yes | semver; must match the release tag |
-| `type` | yes | always `"mcp_server"` |
-| `transport` | yes | `stdio`, `http`, `sse`, `streamable-http` |
-| `command` / `entrypoint` | stdio | e.g. `python server.py` or `npx -y @scope/pkg` |
-| `url` | http/sse | HTTPS endpoint |
-| `runtime` | bundles | `python` or `node` — drives dependency install |
-| `auth_strategy` | no | `none`, `env` (needs `env_schema`), `oauth` (http only) |
-| `env_schema` | env auth | JSON-schema-style credential fields (`secret: true`) |
-| `settings_schema` | no | user-configurable settings rendered in the Store |
-| `tools_preview` | recommended | tool names shown in the catalog details |
-| `install_warnings` | recommended | disclosed before install |
-
-## Security model
-
-The release pipeline computes the SHA-256 of the exact ZIP it publishes.‪
-PELDRUN refuses to install without a valid checksum and aborts on
-mismatch — a compromised download can't silently replace your package.︇
-
-## Repository layout
-
-```
-extension/            your manifest + server code (packaged into the ZIP)
-examples/             config-only manifest variants (not packaged)
-scripts/              validate / build / verify / generate-entry / bump
-.github/workflows/    validate.yml (CI) + release.yml (tag automation)
-```
+Security
+The catalog entry carries the SHA-256 of the exact published ZIP. PELDRUN
+verifies it at install time and aborts on mismatch (supply-chain integrity).
