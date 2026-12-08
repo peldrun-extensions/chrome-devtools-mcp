@@ -3,7 +3,7 @@
   "name": "Chrome DevTools",
   "display_name": "Chrome DevTools MCP",
   "type": "mcp_server",
-  "version": "1.15.0",
+  "version": "1.0.0",
   "description": "Connects agents to a live Chrome browser for automation, debugging, and performance analysis via Chrome DevTools.",
   "short_description": "Control and inspect a live Chrome browser: reliable automation, network/console debugging, and performance traces.",
   "store_description": "Wraps the official Chrome DevTools MCP server (built by the Chrome team at Google) for PELDRUN. Gives your agent the full power of Chrome DevTools: record performance traces and extract Core Web Vitals insights, inspect network requests and console messages with source-mapped stack traces, take screenshots and accessibility snapshots, and automate clicks/forms/navigation with Puppeteer-backed reliability. The browser launches automatically on the first tool that needs it. Requires Node.js and Google Chrome (current stable) on the host.",
