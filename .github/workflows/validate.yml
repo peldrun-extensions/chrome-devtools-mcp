@@ -29,18 +29,20 @@ jobs:
       # the object format with the remote server and works for both, unlike
       # actions/checkout which hardcodes SHA-1 initialization.
       #
-      # For tag-triggered workflows we check out the exact tag ref. The clone
-      # is full (no --depth) to preserve history for generated release notes.
+      # Trigger-specific note:
+      #   - push / workflow_dispatch -> GITHUB_REF is a branch ref, already
+      #     present locally after clone; the fetch below is skipped.
+      #   - pull_request -> GITHUB_REF is refs/pull/<N>/merge, which is NOT
+      #     fetched by a plain clone. It is fetched explicitly here.
       - name: Checkout repository (SHA-256 compatible)
         run: |
           set -euo pipefail
           git clone \
             "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" .
-          # Defensive: ensure the tag that triggered this run is present locally,
-          # even if propagation lagged at clone time.
-          git fetch origin "${GITHUB_REF}:${GITHUB_REF}" --force
+          if ! git rev-parse --verify --quiet "${GITHUB_REF}" >/dev/null; then
+            git fetch origin "${GITHUB_REF}:${GITHUB_REF}" --force
+          fi
           git checkout --detach "${GITHUB_REF}"
-          git fetch --tags --force
           echo "Checked out ${GITHUB_REF} at $(git rev-parse --short HEAD)"
 
       - name: Set up Python
