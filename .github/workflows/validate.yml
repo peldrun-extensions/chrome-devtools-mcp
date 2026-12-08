@@ -24,10 +24,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6.0.3 
-        with:
-          fetch-depth: 0
+      # The ubuntu-latest runner initializes the workspace with SHA-1 by default,
+      # but this repository uses SHA-256 object format. `git clone` negotiates
+      # the object format with the remote server and works for both, unlike
+      # actions/checkout which hardcodes SHA-1 initialization.
+      #
+      # For tag-triggered workflows we check out the exact tag ref. The clone
+      # is full (no --depth) to preserve history for generated release notes.
+      - name: Checkout repository (SHA-256 compatible)
+        run: |
+          set -euo pipefail
+          git clone \
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" .
+          # Defensive: ensure the tag that triggered this run is present locally,
+          # even if propagation lagged at clone time.
+          git fetch origin "${GITHUB_REF}:${GITHUB_REF}" --force
+          git checkout --detach "${GITHUB_REF}"
+          git fetch --tags --force
+          echo "Checked out ${GITHUB_REF} at $(git rev-parse --short HEAD)"
 
       - name: Set up Python
         uses: actions/setup-python@v5
